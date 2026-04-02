@@ -123,6 +123,7 @@ fun SharedTransitionScope.LastWeekScreen(
 
     val lastWeekSummaryAnalysisModelProducer = remember { CartesianChartModelProducer() }
     var breakdownChartExpanded by remember { mutableStateOf(false) }
+    var comparisonChartExpanded by remember { mutableStateOf(false) }
 
     val rankList = remember(focusBreakdownValues) {
         val sortedIndices =
@@ -204,6 +205,10 @@ fun SharedTransitionScope.LastWeekScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 item {
+                    val iconRotation by animateFloatAsState(
+                        if (comparisonChartExpanded) 180f else 0f
+                    )
+
                     Spacer(Modifier.height(16.dp))
                     Column {
                         Row(
@@ -231,14 +236,29 @@ fun SharedTransitionScope.LastWeekScreen(
                                     .padding(bottom = 5.2.dp)
                             )
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(16.dp))
                         ComparisonLabel(
                             comparison = comparison,
                             hoursMinutesFormat = hoursMinutesFormat,
                             minutesFormat = minutesFormat
                         )
-                        // TODO: now for test
-                        AnimatedVisibility(breakdownChartExpanded) {
+                        Spacer(Modifier.height(16.dp))
+                        TonalToggleButton(
+                            checked = comparisonChartExpanded,
+                            onCheckedChange = { comparisonChartExpanded = it },
+                            modifier = Modifier.align(Alignment.End)
+                        ) {
+                            Icon(
+                                painterResource(Res.drawable.arrow_down),
+                                stringResource(Res.string.more_info),
+                                modifier = Modifier.rotate(iconRotation)
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(Res.string.show_chart))
+                        }
+                        Spacer(Modifier.height(16.dp))
+
+                        AnimatedVisibility(comparisonChartExpanded) {
                             WeekOverWeekComparisonCard(
                                 comparison = comparison
                             )
