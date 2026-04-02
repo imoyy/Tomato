@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
@@ -24,33 +22,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.nsh07.pomodoro.data.WeekOverWeekComparison
+import org.nsh07.pomodoro.data.PeriodComparison
 import org.nsh07.pomodoro.utils.millisecondsToHoursMinutes
 import org.nsh07.pomodoro.utils.millisecondsToMinutes
 import tomato.shared.generated.resources.Res
-import tomato.shared.generated.resources.arrow_forward_big
-import tomato.shared.generated.resources.compare_with_past
 import tomato.shared.generated.resources.current_week
 import tomato.shared.generated.resources.previous_week
-import kotlin.math.abs
 
 @Composable
 fun WeekOverWeekComparisonCard(
-    comparison: WeekOverWeekComparison,
-    hoursMinutesFormat: String,
-    minutesFormat: String,
+    comparison: PeriodComparison,
     modifier: Modifier = Modifier
 ) {
-    val previousTotal = comparison.previousTotalFocus
     val delta = comparison.totalDelta
     val maxValue = maxOf(
-        comparison.currentWeekValues.maxOrNull() ?: 0L,
-        comparison.previousWeekValues.maxOrNull() ?: 0L,
+        comparison.currentValues.maxOrNull() ?: 0L,
+        comparison.previousValues.maxOrNull() ?: 0L,
         1L
     )
     val trendColor = when {
@@ -58,14 +48,6 @@ fun WeekOverWeekComparisonCard(
         delta < 0 -> colorScheme.error
         else -> colorScheme.onSurfaceVariant
     }
-    val deltaText = formatDuration(
-        duration = abs(delta),
-        hoursMinutesFormat = hoursMinutesFormat,
-        minutesFormat = minutesFormat
-    )
-    val percentageChange = if (previousTotal > 0) {
-        ((delta.toDouble() / previousTotal.toDouble()) * 100).toInt()
-    } else null
 
     Surface(
         shape = shapes.large,
@@ -78,61 +60,6 @@ fun WeekOverWeekComparisonCard(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // TODO: fit icon
-                        Icon(
-                            painter = painterResource(Res.drawable.arrow_forward_big),
-                            contentDescription = null,
-                            tint = trendColor,
-                            modifier = Modifier
-                                .size(24.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.compare_with_past),
-                            style = typography.titleSmall,
-                            color = colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = buildString {
-                            append(if (delta > 0) "+" else "")
-                            append(deltaText)
-                        },
-                        style = typography.headlineSmall,
-                        color = trendColor,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (percentageChange != null && previousTotal > 0) {
-                        Text(
-                            text = buildString {
-                                append(if (percentageChange > 0) "+" else "")
-                                append(percentageChange)
-                                append("%")
-                            },
-                            style = typography.labelLarge,
-                            color = trendColor
-                        )
-                    }
-                }
-            }
-
-            HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-
-            Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Bottom,
                 modifier = Modifier
@@ -141,9 +68,9 @@ fun WeekOverWeekComparisonCard(
             ) {
                 comparison.labels.fastForEachIndexed { index, label ->
                     val previousValue =
-                        comparison.previousWeekValues.getOrElse(index) { 0L }
+                        comparison.previousValues.getOrElse(index) { 0L }
                     val currentValue =
-                        comparison.currentWeekValues.getOrElse(index) { 0L }
+                        comparison.currentValues.getOrElse(index) { 0L }
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -233,14 +160,4 @@ private fun LegendDot(
             .size(10.dp)
             .background(color = color, shape = CircleShape)
     )
-}
-
-private fun formatDuration(
-    duration: Long,
-    hoursMinutesFormat: String,
-    minutesFormat: String
-): String = if (duration >= 60 * 60 * 1000) {
-    millisecondsToHoursMinutes(duration, hoursMinutesFormat)
-} else {
-    millisecondsToMinutes(duration, minutesFormat)
 }

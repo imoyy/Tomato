@@ -1,27 +1,27 @@
 package org.nsh07.pomodoro.data
 
-data class WeekOverWeekComparison(
-    val labels: List<String> = List(7) { "" },
-    val currentWeekValues: List<Long> = List(7) { 0L },
-    val previousWeekValues: List<Long> = List(7) { 0L }
+data class PeriodComparison(
+    val labels: List<String> = emptyList(),
+    val currentValues: List<Long> = emptyList(),
+    val previousValues: List<Long> = emptyList()
 ) {
-    val currentTotalFocus: Long =
-        currentWeekValues.sum()
+    val currentTotal: Long =
+        currentValues.sum()
 
-    val previousTotalFocus: Long =
-        previousWeekValues.sum()
+    val previousTotal: Long =
+        previousValues.sum()
 
     val totalDelta: Long =
-        currentTotalFocus - previousTotalFocus
+        currentTotal - previousTotal
 
-    val currentAverageFocus: Long
-        get() = currentWeekValues.averageOrZero()
+    val currentAverage: Long
+        get() = currentValues.averageOrZero()
 
-    val previousAverageFocus: Long
-        get() = previousWeekValues.averageOrZero()
+    val previousAverage: Long
+        get() = previousValues.averageOrZero()
 
     val averageDelta: Long
-        get() = currentAverageFocus - previousAverageFocus
+        get() = currentAverage - previousAverage
 }
 
 private fun List<Long>.averageOrZero(): Long = if (isEmpty()) 0L else sum() / size

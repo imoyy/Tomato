@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.StatRepository
-import org.nsh07.pomodoro.data.WeekOverWeekComparison
+import org.nsh07.pomodoro.data.PeriodComparison
 import org.nsh07.pomodoro.di.AppInfo
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -202,7 +202,7 @@ class StatsViewModel(
                 initialValue = Pair(listOf(0L, 0L, 0L, 0L), 0L)
             )
 
-    val weekOverWeekComparison: StateFlow<WeekOverWeekComparison> =
+    val weekOverWeekComparison: StateFlow<PeriodComparison> =
         lastTwoWeeksStatsFlow
             .map { list ->
                 val statsByDate = list.associateBy { it.date }
@@ -210,14 +210,14 @@ class StatsViewModel(
                 val currentWeekDates = (6 downTo 0).map { endDate.minusDays(it.toLong()) }
                 val previousWeekDates = (13 downTo 7).map { endDate.minusDays(it.toLong()) }
 
-                WeekOverWeekComparison(
+                PeriodComparison(
                     labels = currentWeekDates.map {
                         it.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
                     },
-                    currentWeekValues = currentWeekDates.map {
+                    currentValues = currentWeekDates.map {
                         statsByDate[it]?.totalFocusTime() ?: 0L
                     },
-                    previousWeekValues = previousWeekDates.map {
+                    previousValues = previousWeekDates.map {
                         statsByDate[it]?.totalFocusTime() ?: 0L
                     }
                 )
@@ -226,7 +226,7 @@ class StatsViewModel(
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
-                initialValue = WeekOverWeekComparison()
+                initialValue = PeriodComparison()
             )
 
     val lastMonthCalendarData: StateFlow<List<Stat?>> =

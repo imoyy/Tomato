@@ -71,8 +71,9 @@ import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.nsh07.pomodoro.data.WeekOverWeekComparison
+import org.nsh07.pomodoro.data.PeriodComparison
 import org.nsh07.pomodoro.ui.mergePaddingValues
+import org.nsh07.pomodoro.ui.statsScreen.components.ComparisonLabel
 import org.nsh07.pomodoro.ui.statsScreen.components.WeekOverWeekComparisonCard
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakRatioVisualization
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakdownChart
@@ -98,6 +99,7 @@ import tomato.shared.generated.resources.last_week
 import tomato.shared.generated.resources.more_info
 import tomato.shared.generated.resources.show_chart
 import tomato.shared.generated.resources.stats
+import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -105,7 +107,7 @@ fun SharedTransitionScope.LastWeekScreen(
     contentPadding: PaddingValues,
     focusBreakdownValues: Pair<List<Long>, Long>,
     focusHistoryValues: List<Pair<String, List<Long>>>,
-    comparison: WeekOverWeekComparison,
+    comparison: PeriodComparison,
     mainChartModelProducer: CartesianChartModelProducer,
     xLabelKey: ExtraStore.Key<List<String>>,
     onBack: () -> Unit,
@@ -230,11 +232,15 @@ fun SharedTransitionScope.LastWeekScreen(
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        AnimatedVisibility(true) {
+                        ComparisonLabel(
+                            comparison = comparison,
+                            hoursMinutesFormat = hoursMinutesFormat,
+                            minutesFormat = minutesFormat
+                        )
+                        // TODO: now for test
+                        AnimatedVisibility(breakdownChartExpanded) {
                             WeekOverWeekComparisonCard(
-                                comparison = comparison,
-                                hoursMinutesFormat = hoursMinutesFormat,
-                                minutesFormat = minutesFormat
+                                comparison = comparison
                             )
                         }
                     }
