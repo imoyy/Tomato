@@ -33,6 +33,8 @@
     <string name="bmc">BuyMeACoffee</string>
     <string name="bmc_desc">Support me with a small donation</string>
     <string name="break_">Break</string>
+    <string name="compare_with_past">Compare with last week</string>
+    <string name="current_week">Current week</string>
     <string name="choose_color_scheme">Choose color scheme</string>
     <string name="choose_language">Choose language</string>
     <string name="choose_theme">Choose theme</string>
@@ -87,6 +89,7 @@
     <string name="pause">Pause</string>
     <string name="paused">Paused</string>
     <string name="play">Play</string>
+    <string name="previous_week">Previous week</string>
     <string name="pomodoro_info">A &quot;session&quot; is a sequence of pomodoro intervals that contain focus intervals, short break intervals, and a long break interval. The last break of a session is always a long break.</string>
     <string name="rate_on_google_play">Rate on Google Play</string>
     <string name="rate_on_google_play_desc">Liked the app? Write a review!</string>

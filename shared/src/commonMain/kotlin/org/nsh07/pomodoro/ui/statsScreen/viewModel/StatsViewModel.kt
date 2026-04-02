@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.StatRepository
+import org.nsh07.pomodoro.data.WeekOverWeekComparison
 import org.nsh07.pomodoro.di.AppInfo
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -99,6 +100,8 @@ class StatsViewModel(
         )
 
     private val lastWeekStatsFlow = statRepository.getLastNDaysStats(7).filter { it.isNotEmpty() }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
+    private val lastTwoWeeksStatsFlow = statRepository.getLastNDaysStats(14)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
     private val lastMonthStatsFlow = statRepository.getLastNDaysStats(31).filter { it.isNotEmpty() }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
@@ -197,6 +200,33 @@ class StatsViewModel(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = Pair(listOf(0L, 0L, 0L, 0L), 0L)
+            )
+
+    val weekOverWeekComparison: StateFlow<WeekOverWeekComparison> =
+        lastTwoWeeksStatsFlow
+            .map { list ->
+                val statsByDate = list.associateBy { it.date }
+                val endDate = LocalDate.now()
+                val currentWeekDates = (6 downTo 0).map { endDate.minusDays(it.toLong()) }
+                val previousWeekDates = (13 downTo 7).map { endDate.minusDays(it.toLong()) }
+
+                WeekOverWeekComparison(
+                    labels = currentWeekDates.map {
+                        it.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
+                    },
+                    currentWeekValues = currentWeekDates.map {
+                        statsByDate[it]?.totalFocusTime() ?: 0L
+                    },
+                    previousWeekValues = previousWeekDates.map {
+                        statsByDate[it]?.totalFocusTime() ?: 0L
+                    }
+                )
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = WeekOverWeekComparison()
             )
 
     val lastMonthCalendarData: StateFlow<List<Stat?>> =

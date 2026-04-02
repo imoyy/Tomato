@@ -71,7 +71,9 @@ import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.nsh07.pomodoro.data.WeekOverWeekComparison
 import org.nsh07.pomodoro.ui.mergePaddingValues
+import org.nsh07.pomodoro.ui.statsScreen.components.WeekOverWeekComparisonCard
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakRatioVisualization
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakdownChart
 import org.nsh07.pomodoro.ui.statsScreen.components.HorizontalStackedBar
@@ -103,6 +105,7 @@ fun SharedTransitionScope.LastWeekScreen(
     contentPadding: PaddingValues,
     focusBreakdownValues: Pair<List<Long>, Long>,
     focusHistoryValues: List<Pair<String, List<Long>>>,
+    comparison: WeekOverWeekComparison,
     mainChartModelProducer: CartesianChartModelProducer,
     xLabelKey: ExtraStore.Key<List<String>>,
     onBack: () -> Unit,
@@ -200,31 +203,42 @@ fun SharedTransitionScope.LastWeekScreen(
             ) {
                 item {
                     Spacer(Modifier.height(16.dp))
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = if (!widthExpanded) {
-                            Modifier.sharedElement(
-                                sharedContentState = this@LastWeekScreen
-                                    .rememberSharedContentState("last week average focus timer"),
-                                animatedVisibilityScope = LocalNavAnimatedContentScope.current
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = if (!widthExpanded) {
+                                Modifier.sharedElement(
+                                    sharedContentState = this@LastWeekScreen
+                                        .rememberSharedContentState("last week average focus timer"),
+                                    animatedVisibilityScope = LocalNavAnimatedContentScope.current
+                                )
+                            } else Modifier
+                        ) {
+                            Text(
+                                millisecondsToHoursMinutes(
+                                    focusDuration,
+                                    hoursMinutesFormat
+                                ),
+                                style = typography.displaySmall
                             )
-                        } else Modifier
-                    ) {
-                        Text(
-                            millisecondsToHoursMinutes(
-                                focusDuration,
-                                hoursMinutesFormat
-                            ),
-                            style = typography.displaySmall
-                        )
-                        Text(
-                            stringResource(Res.string.focus_per_day_avg),
-                            style = typography.titleSmall,
-                            modifier = Modifier
-                                .padding(bottom = 5.2.dp)
-                        )
+                            Text(
+                                stringResource(Res.string.focus_per_day_avg),
+                                style = typography.titleSmall,
+                                modifier = Modifier
+                                    .padding(bottom = 5.2.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        AnimatedVisibility(true) {
+                            WeekOverWeekComparisonCard(
+                                comparison = comparison,
+                                hoursMinutesFormat = hoursMinutesFormat,
+                                minutesFormat = minutesFormat
+                            )
+                        }
                     }
+
                 }
                 item {
                     TimeColumnChart(

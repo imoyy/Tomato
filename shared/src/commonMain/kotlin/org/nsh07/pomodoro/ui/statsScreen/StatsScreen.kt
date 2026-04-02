@@ -152,12 +152,14 @@ fun StatsScreenRoot(
                 ) {
                     val lastWeekFocusHistoryValues by viewModel.lastWeekFocusHistoryValues.collectAsStateWithLifecycle()
                     val lastWeekFocusBreakdownValues by viewModel.lastWeekFocusBreakdownValues.collectAsStateWithLifecycle()
+                    val lastWeekTrendComparison by viewModel.weekOverWeekComparison.collectAsStateWithLifecycle()
 
                     LastWeekScreen(
                         goal = focusGoal,
                         contentPadding = contentPadding,
                         focusBreakdownValues = lastWeekFocusBreakdownValues,
                         focusHistoryValues = lastWeekFocusHistoryValues,
+                        comparison = lastWeekTrendComparison,
                         mainChartModelProducer = viewModel.lastWeekChartProducer,
                         xLabelKey = viewModel.lastWeekXLabelKey,
                         onBack = backStack::onBack,
