@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -67,7 +68,7 @@ fun StatsScreenRoot(
     modifier: Modifier = Modifier,
     viewModel: StatsViewModel = koinViewModel()
 ) {
-    val backStack = viewModel.backStack
+    val backStack = rememberNavBackStack(Screen.Stats.Main)
 
     val colorScheme = colorScheme
 

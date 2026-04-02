@@ -91,7 +91,6 @@ import org.nsh07.pomodoro.service.TimerService
 import org.nsh07.pomodoro.ui.settingsScreen.SettingsScreenRoot
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsViewModel
 import org.nsh07.pomodoro.ui.statsScreen.StatsScreenRoot
-import org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel
 import org.nsh07.pomodoro.ui.timerScreen.AlarmDialog
 import org.nsh07.pomodoro.ui.timerScreen.TimerScreen
 import org.nsh07.pomodoro.ui.timerScreen.viewModel.TimerAction
@@ -117,8 +116,7 @@ fun AppScreen(
     modifier: Modifier = Modifier,
     flavorUI: FlavorUI = koinInject(),
     timerViewModel: TimerViewModel = koinViewModel(),
-    settingsViewModel: SettingsViewModel = koinViewModel(),
-    statsViewModel: StatsViewModel = koinViewModel()
+    settingsViewModel: SettingsViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
 
@@ -150,7 +148,7 @@ fun AppScreen(
                 Res.drawable.monitoring,
                 Res.drawable.monitoring_filled,
                 Res.string.stats
-            ) { statsViewModel.backStack.removeRange(1, statsViewModel.backStack.size) },
+            ) {},
             NavItem(
                 Screen.Settings.Main,
                 Res.drawable.settings,

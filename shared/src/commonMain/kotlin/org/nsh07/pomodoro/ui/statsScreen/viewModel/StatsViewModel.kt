@@ -18,7 +18,6 @@
 package org.nsh07.pomodoro.ui.statsScreen.viewModel
 
 import androidx.compose.animation.core.spring
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.util.fastMaxBy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -43,7 +42,6 @@ import kotlinx.coroutines.launch
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.StatRepository
 import org.nsh07.pomodoro.di.AppInfo
-import org.nsh07.pomodoro.ui.Screen
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -54,8 +52,6 @@ class StatsViewModel(
     private val statRepository: StatRepository,
     private val appInfo: AppInfo,
 ) : ViewModel() {
-    val backStack = mutableStateListOf<Screen.Stats>(Screen.Stats.Main)
-
     val chartScrollStates = List(3) {
         VicoScrollState(
             scrollEnabled = true,
